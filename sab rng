@@ -1,0 +1,199 @@
+
+-- SAB RNG TRADE VISUALIZER
+-- Version 1.0
+-- Local visual simulation only
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "SABTradeVisualizer"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local actualItems = {
+    {Name = "Pipi Corni", Value = "$14/s", Rarity = "Normal"}
+}
+
+local previewItems = {
+    {Name = "OG Brainrot", Value = "$50B/s", Rarity = "OG"},
+    {Name = "Secret Brainrot", Value = "$10B/s", Rarity = "Secret"}
+}
+
+local function create(class, props, parent)
+    local obj = Instance.new(class)
+    for property, value in pairs(props) do
+        obj[property] = value
+    end
+    obj.Parent = parent
+    return obj
+end
+
+local main = create("Frame", {
+    Size = UDim2.fromScale(0.78, 0.65),
+    Position = UDim2.fromScale(0.11, 0.17),
+    BackgroundColor3 = Color3.fromRGB(24, 29, 39),
+    BorderSizePixel = 0
+}, gui)
+
+create("UICorner", {
+    CornerRadius = UDim.new(0, 12)
+}, main)
+
+create("UIStroke", {
+    Color = Color3.fromRGB(100, 145, 255),
+    Thickness = 2
+}, main)
+
+local header = create("TextLabel", {
+    Size = UDim2.new(1, 0, 0, 55),
+    BackgroundColor3 = Color3.fromRGB(76, 105, 124),
+    Text = "TRADE VISUALIZER  |  SIMULATION",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextScaled = true,
+    Font = Enum.Font.GothamBold
+}, main)
+
+local actualButton = create("TextButton", {
+    Size = UDim2.new(0.42, 0, 0, 42),
+    Position = UDim2.new(0.05, 0, 0, 68),
+    BackgroundColor3 = Color3.fromRGB(35, 145, 75),
+    Text = "ACTUAL TRADE",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextScaled = true,
+    Font = Enum.Font.GothamBold
+}, main)
+
+local previewButton = create("TextButton", {
+    Size = UDim2.new(0.42, 0, 0, 42),
+    Position = UDim2.new(0.53, 0, 0, 68),
+    BackgroundColor3 = Color3.fromRGB(145, 50, 110),
+    Text = "VISUAL PREVIEW",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextScaled = true,
+    Font = Enum.Font.GothamBold
+}, main)
+
+local left = create("Frame", {
+    Size = UDim2.new(0.43, 0, 0.58, 0),
+    Position = UDim2.new(0.04, 0, 0.27, 0),
+    BackgroundColor3 = Color3.fromRGB(13, 75, 39),
+    BorderSizePixel = 0
+}, main)
+
+local right = create("Frame", {
+    Size = UDim2.new(0.43, 0, 0.58, 0),
+    Position = UDim2.new(0.53, 0, 0.27, 0),
+    BackgroundColor3 = Color3.fromRGB(75, 22, 53),
+    BorderSizePixel = 0
+}, main)
+
+create("UICorner", {CornerRadius = UDim.new(0, 10)}, left)
+create("UICorner", {CornerRadius = UDim.new(0, 10)}, right)
+
+local function makeTitle(parent, text)
+    create("TextLabel", {
+        Size = UDim2.new(1, 0, 0, 45),
+        BackgroundTransparency = 1,
+        Text = text,
+        TextColor3 = Color3.new(1, 1, 1),
+        TextScaled = true,
+        Font = Enum.Font.GothamBold
+    }, parent)
+end
+
+makeTitle(left, player.DisplayName .. "'s Offer")
+makeTitle(right, "astro's Offer")
+
+local function clearCards(parent)
+    for _, child in ipairs(parent:GetChildren()) do
+        if child.Name == "ItemCard" then
+            child:Destroy()
+        end
+    end
+end
+
+local function showItems(parent, items)
+    clearCards(parent)
+
+    for i, item in ipairs(items) do
+        local card = create("Frame", {
+            Name = "ItemCard",
+            Size = UDim2.new(0.43, 0, 0, 115),
+            Position = UDim2.new(
+                0.05 + ((i - 1) % 2) * 0.48,
+                0,
+                0,
+                52 + math.floor((i - 1) / 2) * 125
+            ),
+            BackgroundColor3 = Color3.fromRGB(35, 43, 53),
+            BorderSizePixel = 0
+        }, parent)
+
+        create("UICorner", {
+            CornerRadius = UDim.new(0, 8)
+        }, card)
+
+        create("TextLabel", {
+            Size = UDim2.new(1, 0, 0.45, 0),
+            BackgroundTransparency = 1,
+            Text = item.Name,
+            TextColor3 = Color3.new(1, 1, 1),
+            TextScaled = true,
+            Font = Enum.Font.GothamBold
+        }, card)
+
+        create("TextLabel", {
+            Size = UDim2.new(1, 0, 0.25, 0),
+            Position = UDim2.new(0, 0, 0.45, 0),
+            BackgroundTransparency = 1,
+            Text = item.Rarity,
+            TextColor3 = Color3.fromRGB(255, 210, 80),
+            TextScaled = true
+        }, card)
+
+        create("TextLabel", {
+            Size = UDim2.new(1, 0, 0.25, 0),
+            Position = UDim2.new(0, 0, 0.72, 0),
+            BackgroundTransparency = 1,
+            Text = item.Value,
+            TextColor3 = Color3.fromRGB(80, 255, 120),
+            TextScaled = true,
+            Font = Enum.Font.GothamBold
+        }, card)
+    end
+end
+
+local function actualTrade()
+    showItems(left, actualItems)
+    showItems(right, {})
+    header.Text = "ACTUAL TRADE EXAMPLE"
+end
+
+local function visualPreview()
+    showItems(left, previewItems)
+    showItems(right, {
+        {Name = "Example OG", Value = "$100B/s", Rarity = "OG"}
+    })
+    header.Text = "VISUAL PREVIEW - SIMULATION ONLY"
+end
+
+actualButton.MouseButton1Click:Connect(actualTrade)
+previewButton.MouseButton1Click:Connect(visualPreview)
+
+local close = create("TextButton", {
+    Size = UDim2.new(0, 38, 0, 35),
+    Position = UDim2.new(1, -45, 0, 10),
+    BackgroundColor3 = Color3.fromRGB(190, 45, 45),
+    Text = "X",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextScaled = true
+}, main)
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+actualTrade()
+
+print("SAB Trade Visualizer loaded!")
